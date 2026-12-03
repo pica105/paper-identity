@@ -7,7 +7,7 @@
 Отправьте в Codex:
 
 ```text
-$skill-installer установи скилл из https://github.com/pica105/paper-identity/tree/main/paper-identity
+$skill-installer установи скилл из https://github.com/pica105/paper-identity/tree/main/paper-identity с параметром --method git
 ```
 
 После установки упомяните `$paper-identity` в новой задаче.
