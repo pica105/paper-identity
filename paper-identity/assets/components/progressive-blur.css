@@ -1,0 +1,39 @@
+/* Progressive edge blur: 8 stacked backdrop-filters, each doubling (0.195 → 25px) under a stepped mask.
+   Markup: <div class="edge-blur" data-edge="top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div> */
+
+.edge-blur { position: fixed; left: 0; right: 0; z-index: 4; height: 100px; pointer-events: none; }
+.edge-blur[data-edge="top"] { top: 0; --dir: to top; }
+.edge-blur[data-edge="bottom"] { bottom: 0; --dir: to bottom; }
+.edge-blur i {
+  position: absolute; inset: 0;
+  --m: linear-gradient(var(--dir), transparent calc(var(--s) * 12.5%), #000 calc((var(--s) + 1) * 12.5%), #000 calc((var(--s) + 2) * 12.5%), transparent calc((var(--s) + 3) * 12.5%));
+  -webkit-mask-image: var(--m); mask-image: var(--m);
+  -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b));
+}
+.edge-blur i:nth-child(1) { --s: 0; --b: .195px; }
+.edge-blur i:nth-child(2) { --s: 1; --b: .39px; }
+.edge-blur i:nth-child(3) { --s: 2; --b: .78px; }
+.edge-blur i:nth-child(4) { --s: 3; --b: 1.56px; }
+.edge-blur i:nth-child(5) { --s: 4; --b: 3.125px; }
+.edge-blur i:nth-child(6) { --s: 5; --b: 6.25px; }
+.edge-blur i:nth-child(7) { --s: 6; --b: 12.5px; }
+.edge-blur i:nth-child(8) { --s: 7; --b: 25px; }
+
+@media (width <= 820px), (pointer: coarse) {
+  .edge-blur { height: 72px; }
+  .edge-blur i:nth-child(-n + 4) { display: none; }
+  .edge-blur i:nth-child(8) { --b: 16px; }
+}
+
+/* Variant: header blur that fades in once the page is scrolled (toggle [data-stuck] from JS) */
+@property --k { syntax: "<number>"; inherits: true; initial-value: 0; }
+.edge-blur.stuck-header {
+  --k: 0; height: 160px; visibility: hidden;
+  transition: --k .6s var(--ease-out), visibility 0s linear .6s;
+}
+.edge-blur.stuck-header[data-stuck] { --k: 1; visibility: visible; transition: --k .6s var(--ease-out), visibility; }
+.edge-blur.stuck-header i { -webkit-backdrop-filter: blur(calc(var(--b) * var(--k) * .7)); backdrop-filter: blur(calc(var(--b) * var(--k) * .7)); }
+.edge-blur.stuck-header::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--k);
+  background: linear-gradient(#14141a14 0, #14141a0d 55%, #14141a00 100%);
+}

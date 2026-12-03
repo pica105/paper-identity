@@ -1,0 +1,26 @@
+<!-- 3D folder card. Unique gradient ids per instance (React: useId()). Swap the badge for your own icon. -->
+<a class="folder-card" href="#" data-fx-hover="folderOpen" data-sound="pressSoft">
+  <span class="folder-stage">
+    <span class="folder-wrap" aria-hidden="true">
+      <span class="folder">
+        <svg class="folder-layer" viewBox="0 0 120 96">
+          <defs><linearGradient id="fb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc3f0"/><stop offset="1" stop-color="#4fb1e4"/></linearGradient></defs>
+          <path d="M0 11a9 9 0 0 1 9-9h26.5a9 9 0 0 1 7.2 3.6l3.6 4.8a6 6 0 0 0 4.8 2.4H111a9 9 0 0 1 9 9v60a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9V11Z" fill="url(#fb1)"/>
+        </svg>
+        <span class="folder-papers">
+          <i class="folder-paper" style="--i:0"><span class="paper-lines"><b></b><i style="width:85%"></i><i style="width:60%"></i></span></i>
+          <i class="folder-paper" style="--i:1"><span class="paper-lines"><b></b><i style="width:70%"></i></span></i>
+          <i class="folder-paper" style="--i:2"><span class="paper-lines"><b></b><i style="width:90%"></i><i style="width:50%"></i></span></i>
+        </span>
+        <span class="folder-layer folder-front">
+          <svg class="folder-layer" viewBox="0 0 120 96">
+            <defs><linearGradient id="ff1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#76d3fc"/><stop offset=".5" stop-color="#5cc0ee"/><stop offset="1" stop-color="#46afe2"/></linearGradient></defs>
+            <path d="M0 33a9 9 0 0 1 9-9h102a9 9 0 0 1 9 9v54a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9V33Z" fill="url(#ff1)"/>
+            <path d="M9.5 24.5h101a8.5 8.5 0 0 1 8.4 7.3c-.4-.5-1.2-.8-2-.8H3.1c-.8 0-1.6.3-2 .8a8.5 8.5 0 0 1 8.4-7.3Z" fill="#fff" opacity=".28"/>
+          </svg>
+        </span>
+      </span>
+    </span>
+  </span>
+  <span class="folder-caption"><strong>Название набора</strong><span>34 элемента</span></span>
+</a>

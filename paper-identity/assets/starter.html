@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Посты · RJX</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Source+Serif+4:opsz,wght@8..60,300..700&family=Young+Serif&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./motion.css">
+<link rel="stylesheet" href="./components/components.css">
+<link rel="stylesheet" href="./components/progressive-blur.css">
+<link rel="stylesheet" href="./components/folder.css">
+<style>
+  .folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 28px 20px; margin: 28px 0 48px; }
+  .cover-fill { display: grid; place-items: center; font: 500 11px var(--hub-mono); color: var(--hub-faint); }
+  .block-gap { height: 40px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sidebar-glass"></div>
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <a class="logo" href="#" data-sound="pressGhost">RJX.</a>
+      <div class="switches">
+        <button class="icon-btn" id="theme" aria-label="Тема" data-sound="pressSoft">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="sound" aria-label="Звук" aria-pressed="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2l3-2.5v9L5 10H3z"/><path class="wave" d="M10.5 6a2.5 2.5 0 0 1 0 4M12.5 4.5a5 5 0 0 1 0 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Разделы">
+      <section class="nav-group">
+        <h2 class="nav-heading">Разделы</h2>
+        <a class="nav-link" href="#about" data-sound="pressGhost"><span>Обо мне</span></a>
+        <a class="nav-link" href="#posts" aria-current="page" data-sound="pressGhost"><span>Посты</span></a>
+        <a class="nav-link" href="#sets" data-sound="pressGhost"><span>Наборы</span></a>
+        <a class="nav-link" href="#apps" data-sound="pressGhost"><span>Мини-аппы</span></a>
+      </section>
+      <span class="nav-dot" aria-hidden="true"></span>
+    </nav>
+    <section class="sidebar-foot">
+      <a class="channel-card" href="https://t.me/rjx_vibe" target="_blank" rel="noreferrer" data-sound="pressSoft">
+        <span class="avatar" aria-hidden="true"></span>
+        <span class="channel-name"><strong>rjx vibe</strong><span id="subs"></span></span>
+        <span class="channel-text">пишу про мини-аппы, интерфейсы и автоматизации, которые реально запускаю</span>
+      </a>
+      <a class="btn-pill" href="https://t.me/rjx_vibe" target="_blank" rel="noreferrer" data-sound="press">Подписаться</a>
+    </section>
+  </aside>
+
+  <main class="main">
+    <header class="section-head">
+      <h1 class="section-title">Посты</h1>
+    </header>
+
+    <div class="tools-bar">
+      <div class="tools">
+        <label class="search">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3" stroke-linecap="round"/></svg>
+          <input id="q" placeholder="Поиск по постам" spellcheck="false" autocomplete="off" aria-label="Поиск по постам">
+          <kbd class="kbd">/</kbd>
+        </label>
+        <div class="filters" role="tablist" aria-label="Фильтр постов">
+          <span class="chip-thumb"></span>
+          <button class="chip" role="tab" aria-selected="true" data-value="all" data-sound="pressSoft">Все</button>
+          <button class="chip" role="tab" aria-selected="false" data-value="work" data-sound="pressSoft">Проекты</button>
+          <button class="chip" role="tab" aria-selected="false" data-value="useful" data-sound="pressSoft">Полезности</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="masonry" id="feed"></div>
+    <p class="empty-note" id="empty" hidden></p>
+    <button class="btn-soft" data-sound="pressSoft">Ещё посты</button>
+
+    <div class="block-gap"></div>
+    <header class="section-head" id="sets"><h2 class="section-title">Наборы</h2><p class="section-lead">компоненты по папкам</p></header>
+    <div class="folders" id="folders"></div>
+  </main>
+</div>
+
+<template id="folder-tpl"></template>
+
+<script type="module">
+  import { play, playFx, autoWire, isSoundOn, toggleSound } from './sound.js';
+  import { masonry, filterPills, slashToSearch, navDot, setTheme, plural } from './components/paper.js';
+
+  autoWire();
+
+  const posts = [
+    { t: 'Собрал мини-апп для записи в барбершоп за вечер', e: 'aiogram, вебхук, оплата через Telegram Stars. Расписание тянется из Google Sheets.', c: 'work', d: '2026-10-20', r: '4/3', v: true },
+    { t: 'Почему у меня кнопки щёлкают', e: 'Синтезирую звук через Web Audio, никаких mp3. Три слоя: шум, треугольник, синус.', c: 'useful', d: '2026-10-18', r: '16/10' },
+    { t: 'Редизайн лендинга клиники', e: 'Было: градиенты и иконки в кружочках. Стало: листы, одна фотография, нормальный текст.', c: 'work', d: '2026-10-16', r: '3/4', more: 4 },
+    { t: 'Masonry без библиотек', e: 'ResizeObserver плюс самая короткая колонка. Карточки переезжают через transform.', c: 'useful', d: '2026-10-11', r: null },
+    { t: 'Бот, который отвечает голосом', e: 'Задержка 1.2 секунды до первого звука. Рассказываю, где терял время.', c: 'work', d: '2026-10-06', r: '1/1', v: true },
+    { t: 'Шрифты, которые не выглядят как шаблон', e: 'Серифный дисплей и 13px Inter в интерфейсе. Иерархия размером, а не жирностью.', c: 'useful', d: '2026-09-29', r: '16/9' },
+    { t: 'Папки, которые открываются', e: 'perspective 520px, клапан на −34°, три листа веером с задержкой 40мс.', c: 'useful', d: '2026-09-22', r: '4/3' },
+    { t: 'Автоматизация финансов для сети салонов', e: 'Выгрузка из CRM, сверка оплат, отчёт в Telegram каждое утро.', c: 'work', d: '2025-12-02', r: null },
+  ];
+
+  const fmt = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'short' });
+  const fmtY = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'short', year: 'numeric' });
+  const year = new Date().getFullYear();
+  const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const highlight = (text, words) => {
+    if (!words.length) return esc(text);
+    const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+    return text.split(re).map((part, i) => (i % 2 ? `<mark>${esc(part)}</mark>` : esc(part))).join('');
+  };
+
+  const feed = document.getElementById('feed');
+  feed.innerHTML = posts.map((p, i) => {
+    const d = new Date(p.d);
+    const date = (d.getFullYear() === year ? fmt : fmtY).format(d);
+    const cover = p.r ? `<span class="sheet-cover cover-fill" style="aspect-ratio:${p.r}" ${p.v ? 'data-video' : ''}>${p.r}${p.more ? `<span class="sheet-more">+${p.more}</span>` : ''}</span>` : '';
+    return `<div class="cell" data-cat="${p.c}" data-idx="${i}"><div class="paper"><a class="sheet" href="#post-${i}" data-sound="pressSoft">
+      <span class="sheet-meta"><time>${date}</time></span>${cover}
+      <p class="sheet-title" data-text="${esc(p.t)}">${esc(p.t)}</p><p class="sheet-excerpt" data-text="${esc(p.e)}">${esc(p.e)}</p>
+    </a></div></div>`;
+  }).join('');
+
+  const grid = masonry(feed);
+  let cat = 'all';
+  const q = document.getElementById('q');
+  const empty = document.getElementById('empty');
+  function apply() {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const cell of feed.children) {
+      const p = posts[cell.dataset.idx];
+      const hay = `${p.t} ${p.e}`.toLowerCase();
+      const ok = (cat === 'all' || p.c === cat) && words.every((w) => hay.includes(w));
+      cell.hidden = !ok;
+      if (ok) shown++;
+      cell.querySelectorAll('[data-text]').forEach((el) => (el.innerHTML = highlight(el.dataset.text, words)));
+    }
+    empty.hidden = shown > 0;
+    empty.textContent = words.length ? `Ничего не найдено по запросу «${q.value.trim()}».` : 'Постов пока нет.';
+    grid.relayout();
+  }
+  filterPills(document.querySelector('.filters'), (v) => { cat = v; apply(); });
+  slashToSearch(q);
+  q.addEventListener('input', apply);
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') play('press'); });
+
+  const dot = navDot(document.querySelector('.nav'));
+  document.querySelectorAll('.nav-link').forEach((a) => a.addEventListener('click', () => {
+    document.querySelectorAll('.nav-link').forEach((l) => l.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'page');
+    dot.update();
+  }));
+
+  document.getElementById('subs').textContent = `${312} ${plural(312, 'подписчик', 'подписчика', 'подписчиков')}`;
+
+  document.getElementById('theme').addEventListener('click', () => {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+  const soundBtn = document.getElementById('sound');
+  const syncSound = () => { soundBtn.setAttribute('aria-pressed', String(isSoundOn())); soundBtn.querySelector('.wave').style.opacity = isSoundOn() ? 1 : .2; };
+  soundBtn.addEventListener('pointerdown', () => isSoundOn() && play('pressSoft'));
+  soundBtn.addEventListener('click', () => { toggleSound(); syncSound(); if (isSoundOn()) play('toggleOn'); });
+  syncSound();
+
+  // folders
+  const tpl = await (await fetch('./components/folder.html')).text();
+  const sets = [['TG Wallet', 34], ['Голосовые', 18], ['Формы', 7], ['Навигация', 12]];
+  document.getElementById('folders').innerHTML = sets.map(([name, n], i) =>
+    tpl.replace(/<!--[\s\S]*?-->/, '').replaceAll('fb1', `fb${i}`).replaceAll('ff1', `ff${i}`)
+      .replace('Название набора', name).replace('34 элемента', `${n} ${plural(n, 'элемент', 'элемента', 'элементов')}`)
+  ).join('');
+
+  // glass behind sidebar once content scrolls under it
+  addEventListener('scroll', () => document.querySelector('.sidebar-glass').style.setProperty('--glass', Math.min(1, scrollY / 120)), { passive: true });
+</script>
+</body>
+</html>
